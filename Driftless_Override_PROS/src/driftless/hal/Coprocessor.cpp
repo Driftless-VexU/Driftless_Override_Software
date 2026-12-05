@@ -26,7 +26,7 @@ void Coprocessor::taskUpdate() {
 
   uint32_t elapsed_time{m_clock->getTime() - start_time};
   if (elapsed_time > 0) {
-    m_delayer->delay(Coprocessor::TASK_DELAY - elapsed_time);
+    m_delayer->delay(TASK_DELAY);
   }
 }
 

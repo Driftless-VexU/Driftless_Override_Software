@@ -1,5 +1,7 @@
 #include "driftless/op_control/aligner/AlignerOperator.hpp"
+
 #include "driftless/robot/commands/aligner/ToggleAlignerStateCommand.hpp"
+
 
 namespace driftless::op_control::aligner {
 AlignerOperator::AlignerOperator(
@@ -13,12 +15,27 @@ void AlignerOperator::update(
       profile->getDigitalControlMapping(op_control::EControl::ALIGNER_TOGGLE));
 
   if (m_controller->getNewDigital(aligner_toggle)) {
-    toggleAligner();
+    m_overriden = !m_overriden;
+    if (m_overriden) {
+      toggleAligner();
+    }
+  }
+
+  if ((getLiftHeight() > 2.0f) && (ArmScoringPos() == 6 || ArmScoringPos() == 7)  && !m_overriden) {
+    setAlignerState(true);
+  } else {
+    setAlignerState(false);
   }
 }
 
+void AlignerOperator::setAlignerState(bool deployed) {
+  m_robot->sendCommand(
+      robot::subsystems::ESubsystem::ALIGNER,
+      robot::commands::aligner::SetAlignerStateCommand{deployed});
+}
+
 void AlignerOperator::toggleAligner() {
-    m_robot->sendCommand(robot::subsystems::ESubsystem::ALIGNER,
-    robot::commands::aligner::ToggleAlignerStateCommand{});
+  m_robot->sendCommand(robot::subsystems::ESubsystem::ALIGNER,
+                       robot::commands::aligner::ToggleAlignerStateCommand{});
 }
 }  // namespace driftless::op_control::aligner

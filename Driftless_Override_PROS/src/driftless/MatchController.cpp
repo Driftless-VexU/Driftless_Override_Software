@@ -75,9 +75,7 @@ void MatchController::autonomous() {
 
 void MatchController::operatorControl() {
   if (m_alliance->getAlliance() == alliance::EAlliance::NONE) {
-    robot->sendCommand(
-        robot::subsystems::ESubsystem::ODOMETRY,
-        robot::commands::odometry::SetPositionCommand{0.0, 0.0, M_PI});
+    auton_manager.runAuton(robot, control_system);
   }
   op_control_manager.run(control_system, controller, robot);
 }

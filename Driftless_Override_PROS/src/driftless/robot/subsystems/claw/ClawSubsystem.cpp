@@ -1,4 +1,5 @@
 #include "driftless/robot/subsystems/claw/ClawSubsystem.hpp"
+#include "driftless/robot/commands/misc/DisableCommand.hpp"
 
 namespace driftless::robot::subsystems::claw {
 ClawSubsystem::ClawSubsystem(std::unique_ptr<IClaw> claw_driver)
@@ -25,22 +26,31 @@ void* ClawSubsystem::state(ESubsystemState state) {
 void ClawSubsystem::handleCommand(
     const commands::claw::SetClawUpDownCommand cmd) {
   m_claw_driver->setUpDown(cmd.m_is_up);
+  m_claw_driver->enable();
 }
 
 void ClawSubsystem::handleCommand(
     const commands::claw::SetClawOpenCloseCommand cmd) {
   m_claw_driver->setOpenClosed(cmd.m_is_open);
+  m_claw_driver->enable();
 }
 
 void ClawSubsystem::handleCommand(
     const commands::claw::ToggleClawOpenCloseCommand cmd) {
   m_claw_driver->toggleOpenClosed();
+  m_claw_driver->enable();
 }
 
 void ClawSubsystem::handleCommand(
     const commands::claw::ToggleClawUpDownCommand cmd) {
   m_claw_driver->toggleUpDown();
+  m_claw_driver->enable();
 }
+
+void ClawSubsystem::handleCommand(
+  const commands::misc::DisableCommand cmd) {
+    m_claw_driver->disable();
+  }
 
 void ClawSubsystem::handleCommand(const auto cmd) {
   throw std::invalid_argument(

@@ -14,14 +14,16 @@ void ArmOperator::update(const std::unique_ptr<profiles::IProfile>& profile) {
       profile->getDigitalControlMapping(EControl::ARM_GO_LOAD))};
   bool reset{m_controller->getNewDigital(
       profile->getDigitalControlMapping(EControl::ARM_RESET))};
+  bool disable{m_controller->getNewDigital(
+      profile->getDigitalControlMapping(EControl::DISABLE_SUBSYSTEM))};
 
-  if (go_score_up) {
+  if (go_score_up && !isIntakeDown()) {
     if (getLiftHeight() > 28.0f) {
       goScoreHigh();
     } else if (!(getArmState() == 7 || getArmState() == 6)) {
       goScoreLow();
     }
-  } else if (go_score_down) {
+  } else if (go_score_down && !isIntakeDown()) {
     if (getLiftHeight() < 2.0f || getArmState() != 7) {
       goScoreLow();
     }
@@ -29,6 +31,11 @@ void ArmOperator::update(const std::unique_ptr<profiles::IProfile>& profile) {
     goLoad();
   } else if (reset) {
     resetArm();
+  }
+
+  if (disable) {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::ARM,
+                         robot::commands::misc::DisableCommand{});
   }
 }
 

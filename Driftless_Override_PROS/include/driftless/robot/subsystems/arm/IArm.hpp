@@ -21,7 +21,7 @@ namespace arm {
 
   /// @brief List of states the arm can be in
   /// @author Matthew Backman
-enum class EArmState : int {
+enum class EArmState {
   START,
   INITIALIZED,
   LOAD_PRE,
@@ -63,6 +63,12 @@ class IArm {
   /// @brief Get the current position state of the arm
   /// @return __EArmState__ The current position state of the arm
   virtual EArmState getCurrentPositionState() = 0;
+
+  /// @brief Disables the arm subsystem
+  virtual void disable() = 0;
+
+  /// @brief Enables the arm subsystem
+  virtual void enable() = 0;
 };
 }  // namespace arm
 }  // namespace subsystems

@@ -438,12 +438,9 @@ std::shared_ptr<robot::Robot> OrangeConfig::buildRobot() {
 
   robot->addSubsystem(std::make_unique<robot::subsystems::claw::ClawSubsystem>(
       robot::subsystems::claw::ClawBuilder{}
-          .withMotor(std::make_unique<pros_adapters::ProsV5Motor>(
-              std::make_unique<pros::Motor>(CLAW_PIVOT_MOTOR_PORT,
-                                            CLAW_PIVOT_GEARSET)))
           .withPiston(std::make_unique<pros_adapters::ProsPiston>(
               std::make_unique<pros::adi::DigitalOut>(
-                  CLAW_GRABBER_PISTON_PORT)))
+                  CLAW_GRABBER_PISTON_PORT), true))
           .withPivotPID(
               control::PID(std::make_unique<pros_adapters::ProsClock>(),
                            CLAW_PIVOT_KP, CLAW_PIVOT_KI, CLAW_PIVOT_KD))

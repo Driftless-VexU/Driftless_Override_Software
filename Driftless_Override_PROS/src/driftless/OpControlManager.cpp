@@ -71,7 +71,7 @@ void OpControlManager::run(
     // delay until 10 seconds after loop start
     // keeps time per loop consistent rather than delaying 10 seconds AFTER
     // commands
-    m_delayer->delayUntil(current_time + CONTROL_DELAY);
+    m_delayer->delay(CONTROL_DELAY);
   }
 }
 }  // namespace driftless

@@ -42,6 +42,8 @@ class OrangeSafeMatchAuton : public AAuton {
            std::shared_ptr<rtos::IClock>& clock,
            std::unique_ptr<rtos::IDelayer> delayer) override;
 
+  control::Point getStartingPoint() override;
+
  private:
   static constexpr float MAX_LINEAR_VELOCITY{80.0};
 

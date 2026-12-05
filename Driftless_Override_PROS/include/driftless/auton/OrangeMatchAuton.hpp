@@ -42,6 +42,8 @@ class OrangeMatchAuton : public AAuton {
            std::shared_ptr<rtos::IClock>& clock,
            std::unique_ptr<rtos::IDelayer> delayer) override;
 
+  control::Point getStartingPoint() override;
+
  private:
   static constexpr float MAX_LINEAR_VELOCITY{80.0};
 
@@ -51,7 +53,7 @@ class OrangeMatchAuton : public AAuton {
 
   control::Point m_right_neutral_goal{124.0, 86.0, M_PI * 3.0 / 4.0};
 
-  control::Point m_first_pin_grab{130.75, 88.75, M_PI / 5.0};
+  control::Point m_first_pin_grab{130.75, 88.0, M_PI / 5.0};
 
   control::Point m_first_pin_score_lineup{124.0, 70.0, M_PI / 2.0};
 
@@ -69,9 +71,9 @@ class OrangeMatchAuton : public AAuton {
 
   control::Point m_front_wall_pin_lineup{90.0, 46.0, -2 * M_PI / 3.0};
 
-  control::Point m_front_wall_pin{50.5, 10.0, -2.0 * M_PI / 3.0};
+  control::Point m_front_wall_pin{54.0, 11.0, -2.0 * M_PI / 3.0};
 
-  control::Point m_left_neutral_goal{54.0, 18.0, 3.0 * M_PI / 4.0};
+  control::Point m_left_neutral_goal{55.0, 21.0, 3.0 * M_PI / 4.0};
 
   control::Point m_middle_goal_lineup{70.0, 30.0, M_PI / 2.0};
 

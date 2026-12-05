@@ -254,6 +254,8 @@ class AAuton {
       std::shared_ptr<driftless::alliance::IAlliance>& alliance,
       std::shared_ptr<rtos::IClock>& clock,
       std::unique_ptr<rtos::IDelayer> delayer) = 0;
+
+    virtual control::Point getStartingPoint() = 0;
 };
 }  // namespace auton
 }  // namespace driftless

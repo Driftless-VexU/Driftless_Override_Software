@@ -268,7 +268,7 @@ class BlueConfig : public IConfig {
   static constexpr float ARM_WRIST_POSITION_TOLERANCE{0.1f * 2 * M_PI};
 
   static constexpr float ARM_ELBOW_LOAD_POS{-0.4f};
-  static constexpr float ARM_ELBOW_SCORE_LOW_POS{0.05f * 2 * M_PI};
+  static constexpr float ARM_ELBOW_SCORE_LOW_POS{0.02f * 2 * M_PI};
   static constexpr float ARM_ELBOW_SCORE_HIGH_POS{0.6f * 2 * M_PI};
 
   static constexpr float ARM_WRIST_LOAD_POS{3.15f};

@@ -200,4 +200,8 @@ void OrangeSafeMatchAuton::run(
   pros::screen::print(pros::E_TEXT_LARGE_CENTER, 8, "Runtime: %7.2f",
                       (getTime() - start_time) / 1000.0);
 }
+
+control::Point OrangeSafeMatchAuton::getStartingPoint() {
+  return m_starting_pos;
+}
 }  // namespace driftless::auton

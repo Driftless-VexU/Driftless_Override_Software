@@ -30,7 +30,7 @@ void OrangeMatchAuton::run(
   // spin right side toggle to our color, grab preload from loader
   toggleSpin();
   closeClaw();
-  delay(400);
+  delay(500);
   toggleStop();
 
   // raise lift to prepare to score, callibrate arm
@@ -175,8 +175,8 @@ void OrangeMatchAuton::run(
   setLiftHeight(14.0);
 
   // turn to goal and score
-  turnToHeading(2.0 * M_PI / 3.0, MAX_ANGULAR_VELOCITY / 2.0);
-  waitForTurnToAngle(2.0 * M_PI / 3.0, M_PI / 12.0, 1500);
+  turnToHeading(2.0 * M_PI / 3.0, MAX_ANGULAR_VELOCITY / 1.5);
+  waitForTurnToAngle(2.0 * M_PI / 3.0, M_PI / 24.0, 1500);
   deployAligner();
   delay(250);
   goToPose(m_left_neutral_goal, MAX_LINEAR_VELOCITY / 3.0,
@@ -206,4 +206,6 @@ void OrangeMatchAuton::run(
   pros::screen::print(pros::E_TEXT_LARGE_CENTER, 8, "Runtime: %7.2f",
                       (getTime() - start_time) / 1000.0);
 }
+
+control::Point OrangeMatchAuton::getStartingPoint() { return m_starting_pos; }
 }  // namespace driftless::auton

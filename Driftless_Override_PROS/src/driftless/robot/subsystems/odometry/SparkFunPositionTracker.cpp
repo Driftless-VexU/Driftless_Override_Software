@@ -17,7 +17,7 @@ void SparkFunPositionTracker::taskUpdate() {
   updatePosition();
   uint64_t current_time{m_clock->getTime()};
   if (current_time - start_time < TASK_DELAY) {
-    m_delayer->delay(TASK_DELAY - (current_time - start_time));
+    m_delayer->delay(TASK_DELAY);
   }
 }
 

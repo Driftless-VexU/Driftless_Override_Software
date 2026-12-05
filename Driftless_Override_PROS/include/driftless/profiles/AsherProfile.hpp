@@ -54,12 +54,10 @@ class AsherProfile : public IProfile {
            op_control::EControllerDigital::DPAD_DOWN},
           {op_control::EControl::ALIGNER_TOGGLE,
            op_control::EControllerDigital::DPAD_LEFT},
-          {op_control::EControl::CLAW_FLIP,
-           op_control::EControllerDigital::BUTTON_X},
           {op_control::EControl::INTAKE_RUN_IN,
-           op_control::EControllerDigital::BUTTON_Y},
+           op_control::EControllerDigital::BUTTON_X},
           {op_control::EControl::ARM_GO_LOAD,
-           op_control::EControllerDigital::BUTTON_Y},
+           op_control::EControllerDigital::BUTTON_X},
       };
 
   /// @brief Maps startup configurations to their values

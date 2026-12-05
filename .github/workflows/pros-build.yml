@@ -21,7 +21,7 @@ jobs:
       - name: Install PROS CLI
         working-directory: Driftless_Override_PROS
         run: |
-          pip install pros-cli
+          python -m pip install "sentry-sdk<3" pros-cli
 
       - name: Install ARM toolchain
         working-directory: Driftless_Override_PROS

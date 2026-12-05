@@ -31,14 +31,18 @@ class MaxVelocityConstraint : public IKinematicConstraint {
   double m_max_velocity;
 
  public:
+  /// @brief Constructs a new MaxVelocityConstraint object
+  /// @param max_velocity __double__ The max velocity in in/s for the trajectory
+  MaxVelocityConstraint(double max_velocity);
+
   /// @brief Gets the max velocity at a given point along the path
-  /// @param path __std::unique_ptr<IPath>&__ The path being used for the
+  /// @param path __const std::unique_ptr<IPath>&__ The path being used for the
   /// trajectory
   /// @param last_point __TrajectoryPoint__ The previous point in the trajectory
   /// @param delta_d __double__ The change in distance between points
   /// @param t __double__ The time value along the path
   /// @return __double__ The max velocity at the given point
-  double getMaxVelocity(std::unique_ptr<IPath>& path,
+  double getMaxVelocity(const std::unique_ptr<IPath>& path,
                         TrajectoryPoint last_point, double delta_d,
                         double t) override;
 

@@ -7,15 +7,16 @@
 #include "driftless/alliance/IAlliance.hpp"
 #include "driftless/control/ControlSystem.hpp"
 #include "driftless/io/IController.hpp"
-#include "driftless/processes/ProcessSystem.hpp"
 #include "driftless/profiles/IProfile.hpp"
 #include "driftless/robot/Robot.hpp"
 #include "driftless/rtos/IClock.hpp"
 #include "driftless/rtos/IDelayer.hpp"
 
 // operator controls
-#include "driftless/op_control/tank_drive_train/TankDriveTrainOperator.hpp"
+#include "driftless/op_control/brakes/BrakesOperator.hpp"
+#include "driftless/op_control/intake/IntakeOperator.hpp"
 #include "driftless/op_control/holonomic_drive_train/HolonomicDriveTrainOperator.hpp"
+#include "driftless/op_control/tank_drive_train/TankDriveTrainOperator.hpp"
 
 /// @brief Namespace for driftless library code
 /// @author Matthew Backman
@@ -23,27 +24,16 @@ namespace driftless {
 /// @brief Manages the operator control of the robot
 /// @author Matthew Backman
 class OpControlManager {
- private:
-  static constexpr uint32_t CONTROL_DELAY{10};
-
-  std::shared_ptr<rtos::IClock> m_clock{};
-
-  std::unique_ptr<rtos::IDelayer> m_delayer{};
-
-  std::unique_ptr<profiles::IProfile> m_profile{};
-
-  std::shared_ptr<alliance::IAlliance> m_alliance{};
-
  public:
   /// @brief Constructs a new OpControlManager object
   /// @param clock __std::shared_ptr<rtos::IClock>&__ The clock to use
-  /// @param delayer __std::unique_ptr<rtos::IDelayer>&__ The delayer to use
+  /// @param delayer __std::unique_ptr<rtos::IDelayer>__ The delayer to use
   OpControlManager(const std::shared_ptr<rtos::IClock>& clock,
-                   const std::unique_ptr<rtos::IDelayer>& delayer);
+                   const std::unique_ptr<rtos::IDelayer> delayer);
 
   /// @brief Sets the profile used in the operator control
-  /// @param profile __std::unique_ptr<profiles::IProfile>&__ The profile to use
-  void setProfile(std::unique_ptr<profiles::IProfile>& profile);
+  /// @param profile __std::unique_ptr<profiles::IProfile>__ The profile to use
+  void setProfile(std::unique_ptr<profiles::IProfile> profile);
 
   /// @brief Sets the alliance used in the operator control
   /// @param alliance __std::shared_ptr<alliance::IAlliance>&__ The alliance to
@@ -60,7 +50,6 @@ class OpControlManager {
   /// use
   /// @param robot __std::shared_ptr<robot::Robot>&__ The robot to use
   void init(std::shared_ptr<control::ControlSystem> control_system,
-            std::shared_ptr<driftless::processes::ProcessSystem> process_system,
             std::shared_ptr<io::IController> controller,
             std::shared_ptr<robot::Robot> robot);
 
@@ -74,9 +63,19 @@ class OpControlManager {
   /// use
   /// @param robot __std::shared_ptr<robot::Robot>&__ The robot to use
   void run(std::shared_ptr<control::ControlSystem> control_system,
-           std::shared_ptr<driftless::processes::ProcessSystem> process_system,
            std::shared_ptr<io::IController> controller,
            std::shared_ptr<robot::Robot> robot);
+
+ private:
+  static constexpr uint32_t CONTROL_DELAY{10};
+
+  std::shared_ptr<rtos::IClock> m_clock{};
+
+  std::unique_ptr<rtos::IDelayer> m_delayer{};
+
+  std::unique_ptr<profiles::IProfile> m_profile{};
+
+  std::shared_ptr<alliance::IAlliance> m_alliance{};
 };
 }  // namespace driftless
 #endif

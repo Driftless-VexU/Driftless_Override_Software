@@ -6,6 +6,7 @@
 #include <memory>
 #include <string>
 
+#include "driftless/hal/Coprocessor.hpp"
 #include "driftless/io/ISerialDevice.hpp"
 #include "driftless/robot/subsystems/odometry/IPositionTracker.hpp"
 #include "driftless/robot/subsystems/odometry/Position.hpp"
@@ -13,6 +14,7 @@
 #include "driftless/rtos/IDelayer.hpp"
 #include "driftless/rtos/IMutex.hpp"
 #include "driftless/rtos/ITask.hpp"
+
 
 /// @brief Namespace for driftless library code
 /// @author Matthew Backman
@@ -47,6 +49,8 @@ class SparkFunPositionTracker : public IPositionTracker {
   std::unique_ptr<rtos::IMutex> m_mutex{};
 
   std::unique_ptr<rtos::ITask> m_task{};
+
+  std::shared_ptr<hal::Coprocessor> m_coprocessor{};
 
   double m_local_x_offset{};
   double m_local_y_offset{};
@@ -118,7 +122,12 @@ class SparkFunPositionTracker : public IPositionTracker {
   /// @brief Sets the task
   /// @param task __std::unique_ptr<rtos::ITask>&__ The task to set
   void setTask(std::unique_ptr<rtos::ITask>& task);
-  
+
+  /// @brief Sets the coprocessor
+  /// @param coprocessor __std::shared_ptr<hal::Coprocessor>&__ The coprocessor
+  /// to set
+  void setCoprocessor(std::shared_ptr<hal::Coprocessor>& coprocessor);
+
   /// @brief Sets the local X offset of the sensor
   /// @param local_x_offset __double__ The local x offset
   void setLocalXOffset(double local_x_offset);

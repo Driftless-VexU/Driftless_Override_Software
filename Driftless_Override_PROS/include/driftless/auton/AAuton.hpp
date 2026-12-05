@@ -13,24 +13,19 @@
 #include "driftless/control/trajectory/QuinticBezierSplinePath.hpp"
 #include "driftless/control/trajectory/trajectory_generator/TrajectoryGenerator.hpp"
 #include "driftless/control/trajectory/trajectory_generator/TrajectoryProcessor.hpp"
-#include "driftless/control/trajectory/trajectory_generator/kinematics/CentripetalAccelerationConstraintBuilder.hpp"
-#include "driftless/control/trajectory/trajectory_generator/kinematics/LinearAccelerationConstraintBuilder.hpp"
-#include "driftless/control/trajectory/trajectory_generator/kinematics/MaxVelocityConstraintBuilder.hpp"
-#include "driftless/control/trajectory/trajectory_generator/modifiers/HolonomicSpinModifierBuilder.hpp"
-#include "driftless/processes/EProcess.hpp"
-#include "driftless/processes/EProcessCommand.hpp"
-#include "driftless/processes/EProcessState.hpp"
-#include "driftless/processes/ProcessSystem.hpp"
+#include "driftless/control/trajectory/trajectory_generator/kinematics/CentripetalAccelerationConstraint.hpp"
+#include "driftless/control/trajectory/trajectory_generator/kinematics/LinearAccelerationConstraint.hpp"
+#include "driftless/control/trajectory/trajectory_generator/kinematics/MaxVelocityConstraint.hpp"
+#include "driftless/control/trajectory/trajectory_generator/modifiers/HolonomicSpinModifier.hpp"
 #include "driftless/robot/Robot.hpp"
+#include "driftless/robot/commands/Commands.hpp"
 #include "driftless/robot/subsystems/ESubsystem.hpp"
-#include "driftless/robot/subsystems/ESubsystemCommand.hpp"
 #include "driftless/robot/subsystems/ESubsystemState.hpp"
 #include "driftless/robot/subsystems/holonomic_drive_train/HolonomicMotionVector.hpp"
 #include "driftless/robot/subsystems/odometry/Position.hpp"
 #include "driftless/rtos/IClock.hpp"
 #include "driftless/rtos/IDelayer.hpp"
 #include "driftless/utils/UtilityFunctions.hpp"
-#include "pros/screen.hpp"
 
 /// @brief Namespace for driftless library code
 /// @author Matthew Backman
@@ -84,7 +79,9 @@ class AAuton {
   void waitForGoToPoint(control::Point target_point, double tolerance,
                         uint32_t timeout);
 
-  void setGoToPointVelocity(double velocity);
+  void setMotionLinearVelocity(double velocity);
+
+  void setMotionAngularVelocity(double velocity);
 
   void goToPose(control::Point target_point, double target_velocity,
                 double target_angular_velocity,
@@ -94,10 +91,6 @@ class AAuton {
 
   void waitForGoToPose(control::Point target_point, double position_tolerance,
                        uint32_t timeout);
-
-  void setGoToPoseVelocity(double velocity);
-
-  void setGoToPoseAngularVelocity(double angular_velocity);
 
   void turnToPoint(control::Point target_point, double target_velocity,
                    control::motion::ETurnDirection direction =
@@ -115,6 +108,113 @@ class AAuton {
   void waitForTurnToAngle(double heading, double tolerance, uint32_t timeout);
 
   void stopMotion();
+
+  inline void deployBrakes() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::BRAKES,
+                         robot::commands::brakes::SetBrakeStateCommand{true});
+  }
+
+  inline void retractBrakes() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::BRAKES,
+                         robot::commands::brakes::SetBrakeStateCommand{false});
+  }
+
+  inline void raiseIntake() {
+    m_robot->sendCommand(
+        robot::subsystems::ESubsystem::INTAKE,
+        robot::commands::intake::SetIntakePistonHeightCommand{false});
+  }
+
+  inline void lowerIntake() {
+    m_robot->sendCommand(
+        robot::subsystems::ESubsystem::INTAKE,
+        robot::commands::intake::SetIntakePistonHeightCommand{true});
+  }
+
+  inline void runIntakeIn() {
+    m_robot->sendCommand(
+        robot::subsystems::ESubsystem::INTAKE,
+        robot::commands::intake::SetIntakeMotorVoltageCommand{12.0f});
+  }
+
+  inline void runIntakeOut() {
+    m_robot->sendCommand(
+        robot::subsystems::ESubsystem::INTAKE,
+        robot::commands::intake::SetIntakeMotorVoltageCommand{-12.0f});
+  }
+
+  inline void stopIntake() {
+    m_robot->sendCommand(
+        robot::subsystems::ESubsystem::INTAKE,
+        robot::commands::intake::SetIntakeMotorVoltageCommand{0.0f});
+  }
+
+  inline void openClaw() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::CLAW,
+                         robot::commands::claw::SetClawOpenCloseCommand{false});
+  }
+
+  inline void closeClaw() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::CLAW,
+                         robot::commands::claw::SetClawOpenCloseCommand{true});
+  }
+
+  inline void spinClawUp() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::CLAW,
+                         robot::commands::claw::SetClawUpDownCommand{true});
+  }
+
+  inline void spinClawDown() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::CLAW,
+                         robot::commands::claw::SetClawUpDownCommand{false});
+  }
+
+  inline void setLiftHeight(float height) {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::LIFT,
+                         robot::commands::lift::SetLiftHeightCommand{height});
+  }
+
+  inline void toggleSpin() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::TOGGLE,
+                         robot::commands::toggle::SetToggleSpeedCommand{12.0f});
+  }
+
+  inline void toggleStop() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::TOGGLE,
+                         robot::commands::toggle::SetToggleSpeedCommand{0.0f});
+  }
+
+  inline void deployAligner() {
+    m_robot->sendCommand(
+        robot::subsystems::ESubsystem::ALIGNER,
+        robot::commands::aligner::SetAlignerStateCommand{true});
+  }
+
+  inline void retractAligner() {
+    m_robot->sendCommand(
+        robot::subsystems::ESubsystem::ALIGNER,
+        robot::commands::aligner::SetAlignerStateCommand{false});
+  }
+
+  inline void armGoLoad() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::ARM,
+                         robot::commands::arm::ArmGoLoadCommand{});
+  }
+
+  inline void armGoScoreLow() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::ARM,
+                         robot::commands::arm::ArmGoScoreLowCommand{});
+  }
+
+  inline void armGoScoreHigh() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::ARM,
+                         robot::commands::arm::ArmGoScoreHighCommand{});
+  }
+
+  inline void armReset() {
+    m_robot->sendCommand(robot::subsystems::ESubsystem::ARM,
+                         robot::commands::arm::ArmResetCommand{});
+  }
 
  public:
   /// @brief Constructs a new AAuton object
@@ -147,13 +247,15 @@ class AAuton {
   /// @param alliance __std::shared_ptr<alliance::IAlliance>&__ The current
   /// alliance
   /// @param clock __std::shared_ptr<rtos::IClock>&__ The system clock
-  /// @param delayer __std::unique_ptr<rtos::IDelayer>&__ The delayer used
+  /// @param delayer __std::unique_ptr<rtos::IDelayer>__ The delayer used
   virtual void run(
       std::shared_ptr<driftless::robot::Robot>& robot,
       std::shared_ptr<driftless::control::ControlSystem>& control_system,
       std::shared_ptr<driftless::alliance::IAlliance>& alliance,
       std::shared_ptr<rtos::IClock>& clock,
-      std::unique_ptr<rtos::IDelayer>& delayer) = 0;
+      std::unique_ptr<rtos::IDelayer> delayer) = 0;
+
+    virtual control::Point getStartingPoint() = 0;
 };
 }  // namespace auton
 }  // namespace driftless

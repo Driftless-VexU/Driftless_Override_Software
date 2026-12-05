@@ -1,6 +1,7 @@
 #include "driftless/control/motion/PIDHolonomicGoToPoint.hpp"
 
-#include "pros/screen.hpp"
+#include "driftless/control/motion/PIDHolonomicGoToPointBuilder.hpp"
+
 namespace driftless::control::motion {
 void PIDHolonomicGoToPoint::taskLoop(void* params) {
   PIDHolonomicGoToPoint* go_to_point{
@@ -11,15 +12,23 @@ void PIDHolonomicGoToPoint::taskLoop(void* params) {
   }
 }
 
+PIDHolonomicGoToPoint::PIDHolonomicGoToPoint(
+    PIDHolonomicGoToPointBuilder&& builder)
+    : m_delayer(std::move(builder.m_delayer)),
+      m_mutex(std::move(builder.m_mutex)),
+      m_task(std::move(builder.m_task)),
+      m_x_pid(std::move(builder.m_x_pid)),
+      m_y_pid(std::move(builder.m_y_pid)),
+      m_distance_tolerance(builder.m_distance_tolerance),
+      m_velocity_tolerance(builder.m_velocity_tolerance) {}
+
 void PIDHolonomicGoToPoint::setDriveMotionVector(double x_velocity,
                                                  double y_velocity,
                                                  double angular_velocity) {
   m_robot->sendCommand(
       robot::subsystems::ESubsystem::HOLONOMIC_DRIVE_TRAIN,
-      robot::subsystems::ESubsystemCommand::
-          HOLONOMIC_DRIVE_TRAIN_SET_MOTION_VECTOR,
-      robot::subsystems::holonomic_drive_train::HolonomicMotionVector{
-          x_velocity, y_velocity, angular_velocity});
+      robot::commands::holonomic_drive_train::SetMotionVectorCommand{
+          x_velocity, y_velocity, angular_velocity, false});
 }
 
 robot::subsystems::odometry::Position PIDHolonomicGoToPoint::getPosition() {
@@ -68,7 +77,6 @@ void PIDHolonomicGoToPoint::taskUpdate() {
         velocity < m_velocity_tolerance) {
       m_target_reached = true;
       setDriveMotionVector(0, 0, 0);
-      pros::screen::print(pros::E_TEXT_MEDIUM_CENTER, 8, "Target Reached");
     } else {
       updateVelocity(x_distance, y_distance, position.theta);
     }
@@ -151,29 +159,4 @@ void PIDHolonomicGoToPoint::setVelocity(double velocity) {
 }
 
 bool PIDHolonomicGoToPoint::targetReached() { return m_target_reached; }
-
-void PIDHolonomicGoToPoint::setDelayer(
-    std::unique_ptr<rtos::IDelayer>& delayer) {
-  m_delayer = delayer->clone();
-}
-
-void PIDHolonomicGoToPoint::setMutex(std::unique_ptr<rtos::IMutex>& mutex) {
-  m_mutex = std::move(mutex);
-}
-
-void PIDHolonomicGoToPoint::setTask(std::unique_ptr<rtos::ITask>& task) {
-  m_task = std::move(task);
-}
-
-void PIDHolonomicGoToPoint::setXPID(PID x_pid) { m_x_pid = x_pid; }
-
-void PIDHolonomicGoToPoint::setYPID(PID y_pid) { m_y_pid = y_pid; }
-
-void PIDHolonomicGoToPoint::setDistanceTolerance(double distance_tolerance) {
-  m_distance_tolerance = distance_tolerance;
-}
-
-void PIDHolonomicGoToPoint::setVelocityTolerance(double velocity_tolerance) {
-  m_velocity_tolerance = velocity_tolerance;
-}
 }  // namespace driftless::control::motion

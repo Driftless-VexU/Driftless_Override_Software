@@ -31,14 +31,18 @@ class LinearAccelerationConstraint : public IKinematicConstraint {
   double m_max_acceleration{};
 
  public:
+  /// @brief Constructs a new LinearAccelerationConstraint object
+  /// @param max_acceleration __double__ The max acceleration in in/s^2 for the trajectory
+  LinearAccelerationConstraint(double max_acceleration);
+
   /// @brief Gets the max velocity at a given point along the path
-  /// @param path __std::unique_ptr<IPath>&__ The path being used for the
+  /// @param path __const std::unique_ptr<IPath>&__ The path being used for the
   /// trajectory
   /// @param last_point __TrajectoryPoint__ The previous point in the trajectory
   /// @param delta_d __double__ The change in distance between points
   /// @param t __double__ The time value along the path
   /// @return __double__ The max velocity at the given point
-  double getMaxVelocity(std::unique_ptr<IPath>& path,
+  double getMaxVelocity(const std::unique_ptr<IPath>& path,
                         TrajectoryPoint last_point, double delta_d,
                         double t) override;
 

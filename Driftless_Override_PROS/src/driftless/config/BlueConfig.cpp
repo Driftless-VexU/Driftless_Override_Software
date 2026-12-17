@@ -1,6 +1,7 @@
 #include "driftless/config/BlueConfig.hpp"
 
 #include "driftless/hal/CoprocessorBuilder.hpp"
+#include "driftless/pros_adapters/DeviceRegistry.hpp"
 #include "driftless/robot/subsystems/arm/ArmSubsystem.hpp"
 #include "driftless/robot/subsystems/arm/DefaultArmBuilder.hpp"
 #include "driftless/robot/subsystems/claw/ClawBuilder.hpp"
@@ -162,6 +163,9 @@ std::shared_ptr<io::IController> BlueConfig::buildController() {
 std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
   std::shared_ptr<robot::Robot> robot{std::make_shared<robot::Robot>()};
 
+  // creates all devices, checking their ports and sampling their diagnostics
+  pros_adapters::DeviceRegistry devices{};
+
   // ## ODOM ##
   std::shared_ptr<hal::Coprocessor> coprocessor{
       hal::CoprocessorBuilder{}
@@ -169,9 +173,8 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
           .withDelayer(std::make_unique<pros_adapters::ProsDelayer>())
           .withTask(std::make_unique<pros_adapters::ProsTask>())
           .withMutex(std::make_unique<pros_adapters::ProsMutex>())
-          .withSerialDevice(std::make_unique<pros_adapters::ProsSerialDevice>(
-              std::make_unique<pros::Serial>(ARDUINO_PORT,
-                                             COPROCESSOR_BAUD_RATE)))
+          .withSerialDevice(devices.createSerialDevice(
+              ARDUINO_PORT, "coprocessor", COPROCESSOR_BAUD_RATE))
           .build()};
 
   robot->addSubsystem(
@@ -189,28 +192,6 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
 
   // ## DRIVE TRAIN ##
 
-  // create pros objects
-  std::unique_ptr<pros::Motor> pros_drive_front_left_top_motor{
-      std::make_unique<pros::Motor>(DRIVE_FRONT_LEFT_TOP_PORT, DRIVE_GEARSET)};
-  std::unique_ptr<pros::Motor> pros_drive_front_left_bottom_motor{
-      std::make_unique<pros::Motor>(DRIVE_FRONT_LEFT_BOTTOM_PORT,
-                                    DRIVE_GEARSET)};
-  std::unique_ptr<pros::Motor> pros_drive_front_right_top_motor{
-      std::make_unique<pros::Motor>(DRIVE_FRONT_RIGHT_TOP_PORT, DRIVE_GEARSET)};
-  std::unique_ptr<pros::Motor> pros_drive_front_right_bottom_motor{
-      std::make_unique<pros::Motor>(DRIVE_FRONT_RIGHT_BOTTOM_PORT,
-                                    DRIVE_GEARSET)};
-  std::unique_ptr<pros::Motor> pros_drive_back_left_top_motor{
-      std::make_unique<pros::Motor>(DRIVE_BACK_LEFT_TOP_PORT, DRIVE_GEARSET)};
-  std::unique_ptr<pros::Motor> pros_drive_back_left_bottom_motor{
-      std::make_unique<pros::Motor>(DRIVE_BACK_LEFT_BOTTOM_PORT,
-                                    DRIVE_GEARSET)};
-  std::unique_ptr<pros::Motor> pros_drive_back_right_top_motor{
-      std::make_unique<pros::Motor>(DRIVE_BACK_RIGHT_TOP_PORT, DRIVE_GEARSET)};
-  std::unique_ptr<pros::Motor> pros_drive_back_right_bottom_motor{
-      std::make_unique<pros::Motor>(DRIVE_BACK_RIGHT_BOTTOM_PORT,
-                                    DRIVE_GEARSET)};
-
   // rtos
   std::unique_ptr<rtos::IDelayer> drive_delayer{
       std::make_unique<pros_adapters::ProsDelayer>()};
@@ -219,31 +200,31 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
   std::unique_ptr<rtos::IMutex> drive_mutex{
       std::make_unique<pros_adapters::ProsMutex>()};
 
-  // adapt the pros objects
+  // create the motors
   std::unique_ptr<io::IMotor> drive_front_left_top_motor{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_drive_front_left_top_motor))};
+      devices.createMotor(DRIVE_FRONT_LEFT_TOP_PORT,
+                          "drive front left top", DRIVE_GEARSET)};
   std::unique_ptr<io::IMotor> drive_front_left_bottom_motor{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_drive_front_left_bottom_motor))};
+      devices.createMotor(DRIVE_FRONT_LEFT_BOTTOM_PORT,
+                          "drive front left bottom", DRIVE_GEARSET)};
   std::unique_ptr<io::IMotor> drive_front_right_top_motor{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_drive_front_right_top_motor))};
+      devices.createMotor(DRIVE_FRONT_RIGHT_TOP_PORT,
+                          "drive front right top", DRIVE_GEARSET)};
   std::unique_ptr<io::IMotor> drive_front_right_bottom_motor{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_drive_front_right_bottom_motor))};
+      devices.createMotor(DRIVE_FRONT_RIGHT_BOTTOM_PORT,
+                          "drive front right bottom", DRIVE_GEARSET)};
   std::unique_ptr<io::IMotor> drive_back_left_top_motor{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_drive_back_left_top_motor))};
+      devices.createMotor(DRIVE_BACK_LEFT_TOP_PORT,
+                          "drive back left top", DRIVE_GEARSET)};
   std::unique_ptr<io::IMotor> drive_back_left_bottom_motor{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_drive_back_left_bottom_motor))};
+      devices.createMotor(DRIVE_BACK_LEFT_BOTTOM_PORT,
+                          "drive back left bottom", DRIVE_GEARSET)};
   std::unique_ptr<io::IMotor> drive_back_right_top_motor{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_drive_back_right_top_motor))};
+      devices.createMotor(DRIVE_BACK_RIGHT_TOP_PORT,
+                          "drive back right top", DRIVE_GEARSET)};
   std::unique_ptr<io::IMotor> drive_back_right_bottom_motor{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_drive_back_right_bottom_motor))};
+      devices.createMotor(DRIVE_BACK_RIGHT_BOTTOM_PORT,
+                          "drive back right bottom", DRIVE_GEARSET)};
 
   // build the drive modules
   std::unique_ptr<robot::subsystems::holonomic_drive_train::
@@ -300,14 +281,9 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
 
   // ## BRAKES ##
 
-  // create pros object
-  std::unique_ptr<pros::adi::DigitalOut> pros_brake_piston{
-      std::make_unique<pros::adi::DigitalOut>(BRAKE_PORT)};
-
-  // Adapt to pros
+  // create devices
   std::unique_ptr<io::IPiston> brake_piston{
-      std::make_unique<pros_adapters::ProsPiston>(
-          std::move(pros_brake_piston))};
+      devices.createPiston(BRAKE_PORT, "brake")};
 
   robot->addSubsystem(
       std::make_unique<robot::subsystems::brakes::BrakesSubsystem>(
@@ -317,25 +293,15 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
 
   // ## INTAKE ##
 
-  // create pros object
-  std::unique_ptr<pros::adi::DigitalOut> pros_intake_piston{
-      std::make_unique<pros::adi::DigitalOut>(INTAKE_HEIGHT_PISTON_PORT)};
-  std::unique_ptr<pros::Motor> pros_intake_motor_down{
-      std::make_unique<pros::Motor>(INTAKE_TOP_MOTOR_PORT)};
-  std::unique_ptr<pros::Motor> pros_intake_motor_up{
-      std::make_unique<pros::Motor>(INTAKE_COUNTER_ROLLER_MOTOR_PORT)};
-
-  // Adapt to pros
+  // create devices
   std::unique_ptr<io::IPiston> intake_piston{
-      std::make_unique<pros_adapters::ProsPiston>(
-          std::move(pros_intake_piston), false)};
+      devices.createPiston(INTAKE_HEIGHT_PISTON_PORT, "intake height", false)};
 
   std::unique_ptr<io::IMotor> intake_motor_down{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_intake_motor_down))};
+      devices.createMotor(INTAKE_TOP_MOTOR_PORT, "intake top")};
   std::unique_ptr<io::IMotor> intake_motor_up{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_intake_motor_up))};
+      devices.createMotor(INTAKE_COUNTER_ROLLER_MOTOR_PORT,
+                          "intake counter roller")};
   robot->addSubsystem(std::make_unique<robot::subsystems::intake::IntakeSubsystem>(
       robot::subsystems::intake::IntakeBuilder{}
           .withPiston(std::move(intake_piston))
@@ -344,13 +310,6 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
           .buildUnique()));
 
   // ## Lift ##
-
-  // create pros oject
-  std::unique_ptr<pros::Motor> pros_lift_motor{std::make_unique<pros::Motor>(
-      LIFT_MOTOR_PORT_LEFT, pros::v5::MotorGearset::blue)};
-  std::unique_ptr<pros::Motor> pros_lift_motor_other{
-      std::make_unique<pros::Motor>(LIFT_MOTOR_PORT_RIGHT,
-                                    pros::v5::MotorGearset::blue)};
 
   // PID
   control::PID lift_pid{control::PID(
@@ -364,12 +323,13 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
   std::unique_ptr<rtos::IMutex> lift_mutex{
       std::make_unique<pros_adapters::ProsMutex>()};
 
-  // Adapt to pros
+  // create devices
   std::unique_ptr<io::IMotor> lift_motor{
-      std::make_unique<pros_adapters::ProsV5Motor>(std::move(pros_lift_motor))};
+      devices.createMotor(LIFT_MOTOR_PORT_LEFT, "lift left",
+                          pros::v5::MotorGearset::blue)};
   std::unique_ptr<io::IMotor> lift_motor_other{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_lift_motor_other))};
+      devices.createMotor(LIFT_MOTOR_PORT_RIGHT, "lift right",
+                          pros::v5::MotorGearset::blue)};
 
   robot->addSubsystem(std::make_unique<robot::subsystems::lift::LiftSubsystem>(
       robot::subsystems::lift::DirectContinuousLiftBuilder{}
@@ -384,14 +344,9 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
 
   // ## TOGGLE ##
 
-  // create pros object
-  std::unique_ptr<pros::Motor> pros_toggle_motor{
-      std::make_unique<pros::Motor>(TOGGLE_PORT)};
-
-  // Adapt to pros
+  // create devices
   std::unique_ptr<io::IMotor> toggle_motor{
-      std::make_unique<pros_adapters::ProsV5Motor>(
-          std::move(pros_toggle_motor))};
+      devices.createMotor(TOGGLE_PORT, "toggle")};
 
   robot->addSubsystem(
       std::make_unique<robot::subsystems::toggle::ToggleSubsystem>(
@@ -403,12 +358,10 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
 
   robot->addSubsystem(std::make_unique<robot::subsystems::arm::ArmSubsystem>(
       robot::subsystems::arm::DefaultArmBuilder{}
-          .withElbowMotor(std::make_unique<pros_adapters::ProsV5Motor>(
-              std::make_unique<pros::Motor>(ELBOW_MOTOR_PORT,
-                                            ARM_ELBOW_MOTOR_GEARSET)))
-          .withWristMotor(std::make_unique<pros_adapters::ProsV5Motor>(
-              std::make_unique<pros::Motor>(WRIST_MOTOR_PORT,
-                                            ARM_WRIST_MOTOR_GEARSET)))
+          .withElbowMotor(devices.createMotor(
+              ELBOW_MOTOR_PORT, "arm elbow", ARM_ELBOW_MOTOR_GEARSET))
+          .withWristMotor(devices.createMotor(
+              WRIST_MOTOR_PORT, "arm wrist", ARM_WRIST_MOTOR_GEARSET))
           .withElbowPID(
               control::PID{std::make_unique<pros_adapters::ProsClock>(),
                            ARM_ELBOW_KP, ARM_ELBOW_KI, ARM_ELBOW_KD})
@@ -437,9 +390,8 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
 
   robot->addSubsystem(std::make_unique<robot::subsystems::claw::ClawSubsystem>(
       robot::subsystems::claw::ClawBuilder{}
-          .withPiston(std::make_unique<pros_adapters::ProsPiston>(
-              std::make_unique<pros::adi::DigitalOut>(
-                  CLAW_GRABBER_PISTON_PORT), true))
+          .withPiston(devices.createPiston(CLAW_GRABBER_PISTON_PORT,
+                                           "claw grabber", true))
           .withPivotPID(
               control::PID(std::make_unique<pros_adapters::ProsClock>(),
                            CLAW_PIVOT_KP, CLAW_PIVOT_KI, CLAW_PIVOT_KD))
@@ -452,14 +404,9 @@ std::shared_ptr<robot::Robot> BlueConfig::buildRobot() {
 
   // ## ALIGNER ##
 
-  // create pros object
-  std::unique_ptr<pros::adi::DigitalOut> pros_aligner_piston{
-      std::make_unique<pros::adi::DigitalOut>(GOAL_ALIGNER_PISTON_PORT)};
-
-  // Adapt to pros
+  // create devices
   std::unique_ptr<io::IPiston> aligner_piston{
-      std::make_unique<pros_adapters::ProsPiston>(
-          std::move(pros_aligner_piston))};
+      devices.createPiston(GOAL_ALIGNER_PISTON_PORT, "goal aligner")};
 
   robot->addSubsystem(
       std::make_unique<robot::subsystems::aligner::AlignerSubsystem>(

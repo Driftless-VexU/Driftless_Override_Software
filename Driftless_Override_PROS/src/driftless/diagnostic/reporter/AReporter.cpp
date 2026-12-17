@@ -11,6 +11,8 @@ void AReporter::setMutex(std::unique_ptr<rtos::IMutex>& mutex) {
   m_mutex = std::move(mutex);
 }
 
+void AReporter::setRobotEnabled(bool enabled) { m_robot_enabled = enabled; }
+
 void AReporter::report() {
   std::string rows{};
 
@@ -25,9 +27,7 @@ void AReporter::report() {
   }
 
   // writes without the mutex, so that a slow output never blocks other tasks
-  if (!rows.empty()) {
-    write(rows);
-  }
+  write(rows);
 }
 
 void AReporter::reportMessage(const std::string& message) {
@@ -65,6 +65,12 @@ void AReporter::addRow(const std::string& row) {
     m_mutex->give();
   }
 }
+
+uint32_t AReporter::getTime() const {
+  return m_clock ? m_clock->getTime() : 0;
+}
+
+bool AReporter::isRobotEnabled() const { return m_robot_enabled; }
 
 std::string AReporter::getTimestamp() const {
   std::string time{};

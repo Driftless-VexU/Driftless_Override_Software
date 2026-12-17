@@ -1,6 +1,7 @@
 #ifndef __A_REPORTER_HPP__
 #define __A_REPORTER_HPP__
 
+#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -32,7 +33,12 @@ public:
   /// @param mutex __std::unique_ptr<rtos::IMutex>&__ The mutex to use
   void setMutex(std::unique_ptr<rtos::IMutex>& mutex);
 
-  /// @brief Writes all stored reports to the output
+  /// @brief Sets whether the robot is enabled, which is assumed until this is
+  /// called
+  /// @param enabled __bool__ Whether the robot is enabled
+  void setRobotEnabled(bool enabled);
+
+  /// @brief Passes all stored reports to the output
   void report();
 
   /// @brief Stores a message, formatted as "time,message,,,,,,message"
@@ -63,7 +69,16 @@ protected:
   static constexpr char CSV_HEADER[]{
       "time_ms,type,port,name,measurement,value,unit,message\n"};
 
+  /// @brief Gets the current time
+  /// @return __uint32_t__ The time in milliseconds, or 0 if no clock is set
+  uint32_t getTime() const;
+
+  /// @brief Gets whether the robot is enabled
+  /// @return __bool__ Whether the robot is enabled
+  bool isRobotEnabled() const;
+
   /// @brief Writes fully formatted reports to the output
+  /// @details This is called by every report(), even if there is nothing new
   /// @param rows __const std::string&__ The CSV rows, each ending in a newline
   virtual void write(const std::string& rows) = 0;
 
@@ -74,6 +89,9 @@ private:
   std::unique_ptr<rtos::IClock> m_clock{};
 
   std::unique_ptr<rtos::IMutex> m_mutex{};
+
+  /// @brief Atomic, as it is set and read by different tasks
+  std::atomic<bool> m_robot_enabled{true};
 
   /// @brief The rows that have not been written yet
   std::string m_pending_rows{};

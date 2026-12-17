@@ -6,18 +6,25 @@ ProsPiston::ProsPiston(std::unique_ptr<pros::adi::DigitalOut> adi_digital_out, b
     : m_adi_digital_out{std::move(adi_digital_out)}, m_extended_value{extended_value} {}
 
 void ProsPiston::extend() {
-  m_adi_digital_out->set_value(m_extended_value);
+  if (m_adi_digital_out) {
+    m_adi_digital_out->set_value(m_extended_value);
+  }
   extended = true;
 }
 
 void ProsPiston::retract() {
-  m_adi_digital_out->set_value(!m_extended_value);
+  if (m_adi_digital_out) {
+    m_adi_digital_out->set_value(!m_extended_value);
+  }
   extended = false;
 }
 
 void ProsPiston::toggleState() {
-  extended = !extended;
-  m_adi_digital_out->set_value(m_extended_value ^ extended);
+  if (extended) {
+    retract();
+  } else {
+    extend();
+  }
 }
 
 bool ProsPiston::isExtended() {

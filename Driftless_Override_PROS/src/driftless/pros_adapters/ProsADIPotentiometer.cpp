@@ -9,6 +9,10 @@ ProsADIPotentiometer::ProsADIPotentiometer(
 void ProsADIPotentiometer::init() { calibrate(); }
 
 void ProsADIPotentiometer::calibrate() {
+  if (!m_potentiometer) {
+    return;
+  }
+
   double raw_position{m_potentiometer->get_value() * DECIDEGREES_TO_RADIANS};
 
   if (m_reversed) {
@@ -19,6 +23,10 @@ void ProsADIPotentiometer::calibrate() {
 }
 
 double ProsADIPotentiometer::getAngle() {
+  if (!m_potentiometer) {
+    return 0.0;
+  }
+
   double position{};
   double raw_position{m_potentiometer->get_value() * DECIDEGREES_TO_RADIANS};
 

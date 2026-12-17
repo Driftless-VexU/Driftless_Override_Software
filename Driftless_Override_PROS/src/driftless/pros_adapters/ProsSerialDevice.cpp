@@ -4,7 +4,7 @@ namespace driftless::pros_adapters {
 ProsSerialDevice::ProsSerialDevice(std::unique_ptr<pros::Serial> serial_device)
     : m_serial_device{std::move(serial_device)} {}
 
-void ProsSerialDevice::initialize() { m_serial_device->flush(); }
+void ProsSerialDevice::initialize() { flush(); }
 
 uint8_t ProsSerialDevice::readByte() {
   uint8_t value{};

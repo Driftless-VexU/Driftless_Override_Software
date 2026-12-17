@@ -49,6 +49,10 @@ class MatchController {
  private:
   static constexpr uint32_t MENU_DELAY{10};
 
+  /// @brief Sets up the DiagnosticManager, which must happen before any devices
+  /// are created
+  void initDiagnostics();
+
   std::unique_ptr<menu::IMenu> m_menu{};
 
   std::shared_ptr<rtos::IClock> m_clock{};

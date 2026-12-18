@@ -10,7 +10,9 @@
 #endif
 
 namespace driftless::diagnostic::reporter {
-ConsoleReporter::ConsoleReporter() { ConsoleReporter::write(CSV_HEADER); }
+std::string ConsoleReporter::getName() { return REPORTER_NAME; }
+
+void ConsoleReporter::init() { write(CSV_HEADER); }
 
 void ConsoleReporter::write(const std::string& rows) {
 #ifdef __cpp_lib_print

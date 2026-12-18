@@ -4,6 +4,7 @@
 #include "driftless/SystemConfig.hpp"
 #include "driftless/auton/AAuton.hpp"
 #include "driftless/config/IConfig.hpp"
+#include "driftless/diagnostic/reporter/AReporter.hpp"
 #include "driftless/profiles/IProfile.hpp"
 
 /// @brief Namespace for driftless library code
@@ -53,6 +54,12 @@ class IMenu {
   /// @param profile __std::unique_ptr<profiles::IProfile>__ Reference to the
   /// profile being added
   virtual void addProfile(std::unique_ptr<profiles::IProfile> profile) = 0;
+
+  /// @brief Adds a diagnostic reporter to the menu
+  /// @param reporter __std::unique_ptr<diagnostic::reporter::AReporter>__ The
+  /// reporter being added
+  virtual void addReporter(
+      std::unique_ptr<diagnostic::reporter::AReporter> reporter) = 0;
 };
 }  // namespace menu
 }  // namespace driftless

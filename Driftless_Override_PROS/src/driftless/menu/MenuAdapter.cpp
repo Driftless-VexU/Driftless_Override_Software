@@ -62,6 +62,23 @@ void MenuAdapter::addProfile(std::unique_ptr<profiles::IProfile> profile) {
   }
 }
 
+void MenuAdapter::addReporter(
+    std::unique_ptr<diagnostic::reporter::AReporter> reporter) {
+  bool unique{true};
+  // check if the reporter has already been added
+  for (auto& current_reporter : reporters) {
+    if (current_reporter->getName() == reporter->getName()) {
+      unique = false;
+      break;
+    }
+  }
+
+  // if the reporter doesn't exist yet, add it to the list
+  if (unique) {
+    reporters.push_back(std::move(reporter));
+  }
+}
+
 void MenuAdapter::display() {
   if (alliances.size() > 0) {
     std::vector<std::string> alliance_options{};
@@ -106,6 +123,15 @@ void MenuAdapter::display() {
     lvgl_menu.addOption(profile_option);
   }
 
+  if (reporters.size() > 0) {
+    std::vector<std::string> reporter_options{};
+    for (auto& reporter : reporters) {
+      reporter_options.push_back(reporter->getName());
+    }
+    Option reporter_option{REPORTER_OPTION_NAME, reporter_options};
+    lvgl_menu.addOption(reporter_option);
+  }
+
   lvgl_menu.displayMenu();
 }
 
@@ -141,6 +167,14 @@ SystemConfig MenuAdapter::getSystemConfig(bool read_only) {
   for (auto& profile : profiles) {
     if (lvgl_menu.getSelection(PROFILE_OPTION_NAME) == profile->getName()) {
       system_config.profile = std::move(profile);
+      break;
+    }
+  }
+
+  // finds the reporter that matches the chosen reporter from the display
+  for (auto& reporter : reporters) {
+    if (lvgl_menu.getSelection(REPORTER_OPTION_NAME) == reporter->getName()) {
+      system_config.reporter = std::move(reporter);
       break;
     }
   }

@@ -27,7 +27,7 @@ public:
 
   DiagnosticManager& operator=(const DiagnosticManager& rhs) = delete;
 
-  /// @brief Provides the objects used by the manager
+  /// @brief Provides the objects used by the manager and initializes the reporter
   /// @details This must be called before other tasks use the manager. Only the
   /// first call has an effect, so the reporter can never be replaced. Messages
   /// and errors reported before this call are discarded.

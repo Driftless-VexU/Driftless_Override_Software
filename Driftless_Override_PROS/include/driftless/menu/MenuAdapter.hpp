@@ -8,6 +8,7 @@
 #include "driftless/SystemConfig.hpp"
 #include "driftless/alliance/IAlliance.hpp"
 #include "driftless/config/IConfig.hpp"
+#include "driftless/diagnostic/reporter/AReporter.hpp"
 #include "driftless/menu/IMenu.hpp"
 #include "driftless/profiles/IProfile.hpp"
 
@@ -43,6 +44,12 @@ class MenuAdapter : public IMenu {
   /// profile being added
   void addProfile(std::unique_ptr<profiles::IProfile> profile) override;
 
+  /// @brief Adds a diagnostic reporter to the menu
+  /// @param reporter __std::unique_ptr<diagnostic::reporter::AReporter>__ The
+  /// reporter being added
+  void addReporter(
+      std::unique_ptr<diagnostic::reporter::AReporter> reporter) override;
+
   /// @brief Displays the menu on the brain
   void display() override;
 
@@ -68,6 +75,9 @@ class MenuAdapter : public IMenu {
   // name used for the profile settings
   static constexpr char PROFILE_OPTION_NAME[]{"PROFILE"};
 
+  // name used for the diagnostic reporter settings
+  static constexpr char REPORTER_OPTION_NAME[]{"REPORTER"};
+
   // Available alliances
   std::vector<std::shared_ptr<alliance::IAlliance>> alliances{};
 
@@ -78,6 +88,9 @@ class MenuAdapter : public IMenu {
 
   // Available profiles
   std::vector<std::unique_ptr<profiles::IProfile>> profiles{};
+
+  // Available diagnostic reporters
+  std::vector<std::unique_ptr<diagnostic::reporter::AReporter>> reporters{};
 
   // display
   LvglMenu lvgl_menu{};

@@ -6,6 +6,7 @@
 #include "driftless/alliance/IAlliance.hpp"
 #include "driftless/auton/AAuton.hpp"
 #include "driftless/config/IConfig.hpp"
+#include "driftless/diagnostic/reporter/AReporter.hpp"
 #include "driftless/profiles/IProfile.hpp"
 
 /// @brief Namespace for driftless library code
@@ -21,6 +22,8 @@ struct SystemConfig {
   std::unique_ptr<config::IConfig> config{};
 
   std::unique_ptr<profiles::IProfile> profile{};
+
+  std::unique_ptr<diagnostic::reporter::AReporter> reporter{};
 };
 }  // namespace driftless
 #endif

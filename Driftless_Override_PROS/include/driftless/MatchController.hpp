@@ -7,6 +7,7 @@
 #include "driftless/AutonManager.hpp"
 #include "driftless/OpControlManager.hpp"
 #include "driftless/control/ControlSystem.hpp"
+#include "driftless/diagnostic/reporter/AReporter.hpp"
 #include "driftless/io/IController.hpp"
 #include "driftless/menu/IMenu.hpp"
 #include "driftless/robot/Robot.hpp"
@@ -51,7 +52,10 @@ class MatchController {
 
   /// @brief Sets up the DiagnosticManager, which must happen before any devices
   /// are created
-  void initDiagnostics();
+  /// @param reporter __std::unique_ptr<diagnostic::reporter::AReporter>__ The
+  /// reporter to use. Nothing is reported if this is null
+  void initDiagnostics(
+      std::unique_ptr<diagnostic::reporter::AReporter> reporter);
 
   std::unique_ptr<menu::IMenu> m_menu{};
 

@@ -13,11 +13,12 @@ void DiagnosticManager::init(std::unique_ptr<reporter::AReporter> reporter,
                              std::unique_ptr<rtos::ITask> task,
                              std::unique_ptr<rtos::IMutex> mutex,
                              std::unique_ptr<rtos::IDelayer> delayer) {
-  if (!m_reporter) {
+  if (!m_reporter && reporter) {
     m_reporter = std::move(reporter);
     m_task = std::move(task);
     m_mutex = std::move(mutex);
     m_delayer = std::move(delayer);
+    m_reporter->init();
   }
 }
 

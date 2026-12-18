@@ -1,8 +1,6 @@
 #include "driftless/MatchController.hpp"
 
 #include "driftless/diagnostic/DiagnosticManager.hpp"
-#include "driftless/diagnostic/reporter/FileReporter.hpp"
-#include "driftless/diagnostic/reporter/ConsoleReporter.hpp"
 #include "driftless/pros_adapters/ProsMutex.hpp"
 #include "driftless/pros_adapters/ProsTask.hpp"
 
@@ -16,13 +14,16 @@ MatchController::MatchController(std::unique_ptr<menu::IMenu> new_menu,
       auton_manager{m_clock, m_delayer->clone()},
       op_control_manager{m_clock, m_delayer->clone()} {}
 
-void MatchController::initDiagnostics() {
+void MatchController::initDiagnostics(
+    std::unique_ptr<diagnostic::reporter::AReporter> reporter) {
+  if (!reporter) {
+    return;
+  }
+
   std::unique_ptr<rtos::IClock> clock{m_clock->clone()};
   std::unique_ptr<rtos::IMutex> reporter_mutex{
       std::make_unique<pros_adapters::ProsMutex>()};
 
-  std::unique_ptr<diagnostic::reporter::AReporter> reporter{
-      std::make_unique<diagnostic::reporter::FileReporter>()};
   reporter->setClock(clock);
   reporter->setMutex(reporter_mutex);
 
@@ -53,7 +54,7 @@ void MatchController::init(bool fast_init) {
   op_control_manager.setProfile(std::move(system_config.profile));
   op_control_manager.setAlliance(system_config.alliance);
   // set up diagnostics before the configuration creates any devices
-  initDiagnostics();
+  initDiagnostics(std::move(system_config.reporter));
   // get configuration settings
   control_system = system_config.config->buildControlSystem();
   controller = system_config.config->buildController();

@@ -19,6 +19,10 @@
 #include "driftless/config/BlueConfig.hpp"
 #include "driftless/config/OrangeConfig.hpp"
 
+// reporter includes
+#include "driftless/diagnostic/reporter/ConsoleReporter.hpp"
+#include "driftless/diagnostic/reporter/FileReporter.hpp"
+
 // profile includes
 #include "driftless/profiles/AsherProfile.hpp"
 #include "driftless/profiles/AsherSkillsProfile.hpp"
@@ -75,6 +79,14 @@ driftless::MatchController MatchControllerFactory::createMatchController() {
   std::unique_ptr<profiles::IProfile> asher_skills_profile{
       std::make_unique<profiles::AsherSkillsProfile>()};
   lvgl_menu->addProfile(std::move(asher_skills_profile));
+
+  // add reporters, the first of which is used until another is selected
+  std::unique_ptr<diagnostic::reporter::AReporter> file_reporter{
+      std::make_unique<diagnostic::reporter::FileReporter>()};
+  lvgl_menu->addReporter(std::move(file_reporter));
+  std::unique_ptr<diagnostic::reporter::AReporter> console_reporter{
+      std::make_unique<diagnostic::reporter::ConsoleReporter>()};
+  lvgl_menu->addReporter(std::move(console_reporter));
 
   // create RTOS
   std::shared_ptr<rtos::IClock> clock{

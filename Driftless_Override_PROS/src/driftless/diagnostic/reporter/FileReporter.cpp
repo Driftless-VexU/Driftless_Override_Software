@@ -3,7 +3,9 @@
 #include <cstdio>
 
 namespace driftless::diagnostic::reporter {
-FileReporter::FileReporter() {
+std::string FileReporter::getName() { return REPORTER_NAME; }
+
+void FileReporter::init() {
   // finds the first file name that is not already in use
   for (uint16_t i{0}; i < MAX_FILES && m_path.empty(); ++i) {
     const std::string path{FILE_PREFIX + std::to_string(i) + FILE_EXTENSION};

@@ -241,7 +241,8 @@ void LvglMenu::drawMainMenu() {
     status_text += option.choices[option.selected];
   }
   lv_label_set_text_fmt(status_label, "%s", status_text.c_str());
-  lv_obj_align(status_label, LV_ALIGN_TOP_LEFT, 20, 100);
+  // fits five options between the buttons and the line at the bottom
+  lv_obj_align(status_label, LV_ALIGN_TOP_LEFT, 20, 87);
 
   // Add the start button
   lv_obj_t* start_button = lv_button_create(lv_screen_active());

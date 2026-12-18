@@ -14,7 +14,7 @@ namespace diagnostic {
 namespace reporter {
 
 /// @brief Reporter that writes reports to a CSV file on the SD card
-/// @details Each reporter creates its own file, named with the first unused
+/// @details Each reporter creates its own file when initialized, named with the first unused
 /// number (report_0.csv, report_1.csv, etc.). The reports folder must already
 /// exist on the SD card, as PROS is unable to create directories.
 ///
@@ -28,10 +28,14 @@ namespace reporter {
 /// made while disabled are kept for the next write, and the rest are discarded.
 class FileReporter : public AReporter {
 public:
+  /// @brief Gets the name of the reporter
+  /// @return __std::string__ The name of the reporter
+  std::string getName() override;
+
   /// @brief Creates a new file to report to and writes the CSV header
   /// @details If no file can be created, such as when there is no SD card,
   /// reports are discarded.
-  FileReporter();
+  void init() override;
 
 protected:
   /// @brief Stores reports, writing them to the file every WRITE_INTERVAL and
@@ -40,6 +44,8 @@ protected:
   void write(const std::string& rows) override;
 
 private:
+  static constexpr char REPORTER_NAME[]{"FILE"};
+
   /// @brief The path of each report file, before its number
   static constexpr char FILE_PREFIX[]{"/usd/reports/report_"};
 

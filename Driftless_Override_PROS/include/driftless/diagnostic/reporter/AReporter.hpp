@@ -25,6 +25,15 @@ class AReporter {
 public:
   virtual ~AReporter() = default;
 
+  /// @brief Gets the name of the reporter
+  /// @return __std::string__ The name of the reporter
+  virtual std::string getName() = 0;
+
+  /// @brief Prepares the output and writes the CSV header
+  /// @details Constructors must not use the output, as every reporter in the
+  /// menu is constructed, but only the selected one is initialized
+  virtual void init() = 0;
+
   /// @brief Sets the clock used to timestamp reports
   /// @param clock __std::unique_ptr<rtos::IClock>&__ The clock to use
   void setClock(std::unique_ptr<rtos::IClock>& clock);

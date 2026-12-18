@@ -1,7 +1,7 @@
 #ifndef __QUINTIC_BEZIER_PATH_HPP__
 #define __QUINTIC_BEZIER_PATH_HPP__
 
-#include <Eigen/Dense>
+#include "Eigen/Dense"
 
 #include "driftless/control/trajectory/IPath.hpp"
 
